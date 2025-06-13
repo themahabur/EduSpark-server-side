@@ -27,6 +27,7 @@ async function run() {
 
     const db = client.db("eduSparkDB");
     const usersCollection = db.collection("users");
+    const servicesCollection = db.collection("services");
 
     app.post("/users", async (req, res) => {
       const user = req.body;
@@ -34,6 +35,12 @@ async function run() {
       res.send(result);
     });
 
+
+    app.post("/addServices", async (req, res) => {
+      const service = req.body;
+      const result = await servicesCollection.insertOne(service);
+      res.send(result);
+    });
 
 
 
