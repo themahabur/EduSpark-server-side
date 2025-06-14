@@ -42,6 +42,13 @@ async function run() {
       res.send(result);
     });
 
+    app.get("/services", async (req, res) => {
+      // const query = {};
+      const cursor = servicesCollection.find();
+      const services = await cursor.toArray();
+      res.send(services);
+    });
+
 
 
     console.log(
