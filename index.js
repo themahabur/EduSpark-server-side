@@ -24,7 +24,6 @@ async function run() {
     // Send a ping to confirm a successful connection
     // await client.db("admin").command({ ping: 1 });
 
-
     const db = client.db("eduSparkDB");
     const usersCollection = db.collection("users");
     const servicesCollection = db.collection("services");
@@ -35,21 +34,31 @@ async function run() {
       res.send(result);
     });
 
-
     app.post("/addServices", async (req, res) => {
       const service = req.body;
       const result = await servicesCollection.insertOne(service);
       res.send(result);
     });
 
-    app.get("/services", async (req, res) => {
-      // const query = {};
-      const cursor = servicesCollection.find();
+    app.get("/topServices", async (req, res) => {
+      const cursor = servicesCollection.find().limit(4);
       const services = await cursor.toArray();
       res.send(services);
     });
 
 
+    app.get("/allServices", async (req, res) => {
+      const search = req?.query?.search;
+      if(search){
+        const cursor = servicesCollection.find({serviceName: {$regex: search, $options: "i"}});
+        const services = await cursor.toArray();
+        res.send(services);
+        return;
+      }
+      const cursor = servicesCollection.find();
+      const services = await cursor.toArray();
+      res.send(services);
+    });
 
     console.log(
       "Pinged your deployment. You successfully connected to MongoDB!"
