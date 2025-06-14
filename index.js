@@ -41,7 +41,7 @@ async function run() {
     });
 
     app.get("/topServices", async (req, res) => {
-      const cursor = servicesCollection.find().limit(4);
+      const cursor = servicesCollection.find().limit(4).sort({_id: -1});;
       const services = await cursor.toArray();
       res.send(services);
     });
@@ -50,12 +50,12 @@ async function run() {
     app.get("/allServices", async (req, res) => {
       const search = req?.query?.search;
       if(search){
-        const cursor = servicesCollection.find({serviceName: {$regex: search, $options: "i"}});
+        const cursor = servicesCollection.find({serviceName: {$regex: search, $options: "i"}}).sort({_id: -1});;
         const services = await cursor.toArray();
         res.send(services);
         return;
       }
-      const cursor = servicesCollection.find();
+      const cursor = servicesCollection.find().sort({_id: -1});
       const services = await cursor.toArray();
       res.send(services);
     });
