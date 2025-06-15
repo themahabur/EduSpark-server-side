@@ -27,6 +27,7 @@ async function run() {
     const db = client.db("eduSparkDB");
     const usersCollection = db.collection("users");
     const servicesCollection = db.collection("services");
+    const bookingsCollection = db.collection("bookings");
 
     app.post("/users", async (req, res) => {
       const user = req.body;
@@ -40,35 +41,39 @@ async function run() {
       res.send(result);
     });
 
+    app.post("/booking", async (req, res) => {
+      const booking = req.body;
+      const result = await bookingsCollection.insertOne(booking);
+      res.send(result);
+    });
+
     app.get("/topServices", async (req, res) => {
-      const cursor = servicesCollection.find().limit(4).sort({_id: -1});;
+      const cursor = servicesCollection.find().limit(4).sort({ _id: -1 });
       const services = await cursor.toArray();
       res.send(services);
     });
 
-
     app.get("/allServices", async (req, res) => {
       const search = req?.query?.search;
-      if(search){
-        const cursor = servicesCollection.find({serviceName: {$regex: search, $options: "i"}}).sort({_id: -1});;
+      if (search) {
+        const cursor = servicesCollection
+          .find({ serviceName: { $regex: search, $options: "i" } })
+          .sort({ _id: -1 });
         const services = await cursor.toArray();
         res.send(services);
         return;
       }
-      const cursor = servicesCollection.find().sort({_id: -1});
+      const cursor = servicesCollection.find().sort({ _id: -1 });
       const services = await cursor.toArray();
       res.send(services);
     });
 
-
-
-    app.get('/service/:id', async (req, res) => {
+    app.get("/service/:id", async (req, res) => {
       const id = req.params.id;
-      const query = {_id: new ObjectId(id)};
+      const query = { _id: new ObjectId(id) };
       const service = await servicesCollection.findOne(query);
       res.send(service);
     });
-
 
     console.log(
       "Pinged your deployment. You successfully connected to MongoDB!"
