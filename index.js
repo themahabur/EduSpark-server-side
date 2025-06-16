@@ -87,6 +87,18 @@ async function run() {
       res.send(result);
     });
 
+    app.get("/bookedServices", async (req, res) => {
+      const email = req?.query?.email;
+      const token = req?.headers?.authorization?.split(" ")[1];
+      console.log(token);
+      if (!token) {
+        return res.status(401).send({ message: "unauthorized access" });
+      }
+      const query = { userEmail: email };
+      const result = await bookingsCollection.find(query).toArray();
+      res.send(result);
+    })
+
     app.delete("/service/:id", async (req, res) => {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) };
