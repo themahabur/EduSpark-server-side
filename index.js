@@ -75,26 +75,47 @@ async function run() {
       res.send(service);
     });
 
-    app.get("/manageServices",async(req,res)=>{
-
+    app.get("/manageServices", async (req, res) => {
       const email = req?.query?.email;
       const token = req?.headers?.authorization?.split(" ")[1];
       console.log(token);
-      if(!token){
-        return res.status(401).send({message:"unauthorized access"})
+      if (!token) {
+        return res.status(401).send({ message: "unauthorized access" });
       }
       const query = { providerEmail: email };
       const result = await servicesCollection.find(query).toArray();
       res.send(result);
-
-    })
-
-
+    });
 
     app.delete("/service/:id", async (req, res) => {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) };
       const result = await servicesCollection.deleteOne(query);
+      res.send(result);
+    });
+
+    app.put("/updateServices/:id", async (req, res) => {
+      const id = req.params.id;
+      const service = req.body;
+      const query = { _id: new ObjectId(id) };
+      const options = { upsert: true };
+      const updateDoc = {
+        $set: {
+          serviceName: service.serviceName,
+          price: service.price,
+          description: service.description,
+          imageUrl: service.imageUrl,
+          serviceArea: service.serviceArea,
+
+
+        },
+      };
+      console.log(updateDoc);
+      const result = await servicesCollection.updateOne(
+        query,
+        updateDoc,
+        options
+      );
       res.send(result);
     });
 
