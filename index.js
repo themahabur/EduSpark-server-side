@@ -75,6 +75,20 @@ async function run() {
       res.send(service);
     });
 
+    app.get("/manageServices",async(req,res)=>{
+
+      const email = req?.query?.email;
+      const token = req?.headers?.authorization?.split(" ")[1];
+      console.log(token);
+      if(!token){
+        return res.status(401).send({message:"unauthorized access"})
+      }
+      const query = { providerEmail: email };
+      const result = await servicesCollection.find(query).toArray();
+      res.send(result);
+
+    })
+
     console.log(
       "Pinged your deployment. You successfully connected to MongoDB!"
     );
