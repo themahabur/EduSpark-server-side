@@ -83,7 +83,7 @@ async function run() {
         return res.status(401).send({ message: "unauthorized access" });
       }
       const query = { providerEmail: email };
-      const result = await servicesCollection.find(query).toArray();
+      const result = await servicesCollection.find(query).sort({ _id: -1 }).toArray();
       res.send(result);
     });
 
@@ -95,7 +95,7 @@ async function run() {
         return res.status(401).send({ message: "unauthorized access" });
       }
       const query = { userEmail: email };
-      const result = await bookingsCollection.find(query).toArray();
+      const result = await bookingsCollection.find(query).sort({ _id: -1 }).toArray();
       res.send(result);
     })
 
@@ -107,7 +107,7 @@ async function run() {
         return res.status(401).send({ message: "unauthorized access" });
       }
       const query = { providerEmail: email };
-      const result = await bookingsCollection.find(query).toArray();
+      const result = await bookingsCollection.find(query).sort({ _id: -1 }).toArray();
       res.send(result);
     })
 
