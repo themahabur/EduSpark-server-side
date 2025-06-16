@@ -78,7 +78,7 @@ async function run() {
     app.get("/manageServices", async (req, res) => {
       const email = req?.query?.email;
       const token = req?.headers?.authorization?.split(" ")[1];
-      console.log(token);
+
       if (!token) {
         return res.status(401).send({ message: "unauthorized access" });
       }
@@ -90,11 +90,23 @@ async function run() {
     app.get("/bookedServices", async (req, res) => {
       const email = req?.query?.email;
       const token = req?.headers?.authorization?.split(" ")[1];
-      console.log(token);
+  
       if (!token) {
         return res.status(401).send({ message: "unauthorized access" });
       }
       const query = { userEmail: email };
+      const result = await bookingsCollection.find(query).toArray();
+      res.send(result);
+    })
+
+    app.get("/serviceToDo", async (req, res) => {
+      const email = req?.query?.email;
+      const token = req?.headers?.authorization?.split(" ")[1];
+
+      if (!token) {
+        return res.status(401).send({ message: "unauthorized access" });
+      }
+      const query = { providerEmail: email };
       const result = await bookingsCollection.find(query).toArray();
       res.send(result);
     })
@@ -122,12 +134,28 @@ async function run() {
 
         },
       };
-      console.log(updateDoc);
+
+
       const result = await servicesCollection.updateOne(
         query,
         updateDoc,
         options
       );
+      res.send(result);
+    });
+
+    app.patch("/service/:id", async (req, res) => {
+      const id = req.params.id;
+      const status = req.body.status;
+
+      const query = { _id: new ObjectId(id) };
+      const updateDoc = {
+        $set: {
+          status
+        },
+      };
+
+      const result = await bookingsCollection.updateOne(query, updateDoc);
       res.send(result);
     });
 
