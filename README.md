@@ -1,6 +1,6 @@
 # EduSpark - Educational Services Platform
 
-🔗 **Live Site URL:** [https://eduspark-services.web.app](https://eduspark-services.web.app)
+🔗 **Live Site URL:** [https://eduspark-bd07e.web.app](https://eduspark-bd07e.web.app)
 
 ---
 
