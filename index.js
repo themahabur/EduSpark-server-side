@@ -4,6 +4,17 @@ const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 const cors = require("cors");
 require("dotenv").config();
 const port = process.env.PORT || 3000;
+var admin = require("firebase-admin");
+
+
+const decoded = Buffer.from(process.env.FB_SERVICE_KEY, 'base64').toString(
+  'utf-8'
+)
+var serviceAccount = JSON.parse(decoded)
+
+admin.initializeApp({
+  credential: admin.credential.cert(serviceAccount)
+});
 
 app.use(express.json());
 app.use(cors());
@@ -16,6 +27,25 @@ const client = new MongoClient(process.env.DB_URL, {
     deprecationErrors: true,
   },
 });
+
+
+const verifyJWT = async(req, res, next) => {
+  const authHeader = req?.headers?.authorization
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).send({ message: "unauthorized access" });
+  }
+  const token = authHeader.split(" ")[1];
+ 
+  try {
+    const decodedUser = await admin.auth().verifyIdToken(token);
+    req.tokenEmail = decodedUser.email;
+    next();
+  } catch (error) {
+    return res.status(401).send({ message: "unauthorized access" });
+  }
+};
+
+
 
 async function run() {
   try {
@@ -75,36 +105,36 @@ async function run() {
       res.send(service);
     });
 
-    app.get("/manageServices", async (req, res) => {
+    app.get("/manageServices", verifyJWT, async (req, res) => {
       const email = req?.query?.email;
-      const token = req?.headers?.authorization?.split(" ")[1];
+      const tokenEmail = req?.tokenEmail
 
-      if (!token) {
-        return res.status(401).send({ message: "unauthorized access" });
+      if (tokenEmail !== email) {
+        return res.status(403).send({ message: 'Forbidden Access!' })
       }
       const query = { providerEmail: email };
       const result = await servicesCollection.find(query).sort({ _id: -1 }).toArray();
       res.send(result);
     });
 
-    app.get("/bookedServices", async (req, res) => {
+    app.get("/bookedServices",verifyJWT, async (req, res) => {
       const email = req?.query?.email;
-      const token = req?.headers?.authorization?.split(" ")[1];
-  
-      if (!token) {
-        return res.status(401).send({ message: "unauthorized access" });
+      const tokenEmail = req?.tokenEmail
+
+      if (tokenEmail !== email) {
+        return res.status(403).send({ message: 'Forbidden Access!' })
       }
       const query = { userEmail: email };
       const result = await bookingsCollection.find(query).sort({ _id: -1 }).toArray();
       res.send(result);
     })
 
-    app.get("/serviceToDo", async (req, res) => {
+    app.get("/serviceToDo",verifyJWT, async (req, res) => {
       const email = req?.query?.email;
-      const token = req?.headers?.authorization?.split(" ")[1];
+      const tokenEmail = req?.tokenEmail
 
-      if (!token) {
-        return res.status(401).send({ message: "unauthorized access" });
+      if (tokenEmail !== email) {
+        return res.status(403).send({ message: 'Forbidden Access!' })
       }
       const query = { providerEmail: email };
       const result = await bookingsCollection.find(query).sort({ _id: -1 }).toArray();
